@@ -1,44 +1,44 @@
-export type SharedStorageEventName =
+export type SharedSessionEventName =
   | "init_request"
   | "init_response"
   | "setItem"
   | "removeItem"
   | "clear";
-export interface SharedStorageMessage {
-  name: SharedStorageEventName;
+export interface SharedSessionMessage {
+  name: SharedSessionEventName;
   key: string | null;
   newValue: string | Record<string, string> | null;
   oldValue: string | null;
 }
-export type SharedStorageListener = (event: MessageEvent) => void;
-export interface SharedStorageInstance extends Storage {
+export type SharedSessionListener = (event: MessageEvent) => void;
+export interface SharedSessionInstance extends Storage {
   readonly ready: Promise;
   close(): void;
   destroy(): void;
   [key: string]: any;
 }
-declare function SharedStorage(
+declare function SharedSession(
   namespace?: string,
-  listener?: SharedStorageListener,
-): SharedStorageInstance;
-declare function SharedStorage(
-  listener?: SharedStorageListener,
-): SharedStorageInstance;
-declare namespace SharedStorage {
+  listener?: SharedSessionListener,
+): SharedSessionInstance;
+declare function SharedSession(
+  listener?: SharedSessionListener,
+): SharedSessionInstance;
+declare namespace SharedSession {
   function create(
     namespace?: string,
-    listener?: SharedStorageListener,
-  ): SharedStorageInstance;
-  function create(listener?: SharedStorageListener): SharedStorageInstance;
+    listener?: SharedSessionListener,
+  ): SharedSessionInstance;
+  function create(listener?: SharedSessionListener): SharedSessionInstance;
   function addBroadcastListener(
     namespace: string,
-    listener: SharedStorageListener,
+    listener: SharedSessionListener,
   ): boolean;
-  function addBroadcastListener(listener: SharedStorageListener): boolean;
+  function addBroadcastListener(listener: SharedSessionListener): boolean;
   function removeBroadcastListener(
     namespace: string,
-    listener: SharedStorageListener,
+    listener: SharedSessionListener,
   ): boolean;
-  function removeBroadcastListener(listener: SharedStorageListener): boolean;
+  function removeBroadcastListener(listener: SharedSessionListener): boolean;
 }
-export default SharedStorage;
+export default SharedSession;

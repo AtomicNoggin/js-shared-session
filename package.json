@@ -1,0 +1,40 @@
+{
+ "name": "js-shared-session",
+ "version": "1.0.0",
+ "description": "Zero-dependency Proxy wrapper around sessionStorage that synchronizes namespaced entries across same-origin tabs, windows, and iframes via BroadcastChannel.",
+ "license": "Apache-2.0",
+ "type": "module",
+ "main": "./SharedSession.js",
+ "module": "./SharedSession.js",
+ "types": "./SharedSession.d.ts",
+ "exports": {
+ ".": {
+ "types": "./SharedSession.d.ts",
+ "import": "./SharedSession.js",
+ "default": "./SharedSession.js"
+ }
+ },
+ "files": [
+ "SharedSession.js",
+ "SharedSession.d.ts",
+ "README.md",
+ "LICENSE"
+ ],
+ "sideEffects": false,
+ "keywords": [
+ "sessionstorage",
+ "broadcastchannel",
+ "shared-storage",
+ "tabs",
+ "cross-tab",
+ "sync",
+ "proxy",
+ "browser"
+ ],
+ "engines": {
+ "node": ">=18"
+ },
+ "publishConfig": {
+ "access": "public"
+ }
+}

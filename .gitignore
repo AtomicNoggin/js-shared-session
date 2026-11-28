@@ -3,5 +3,7 @@ dist/
 build/
 *.log
 npm-debug.log*
+playwright-report/
+test-results/
 .DS_Store
 .npmrc

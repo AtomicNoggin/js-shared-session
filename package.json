@@ -8,39 +8,51 @@
  "module": "./SharedSession.js",
  "types": "./SharedSession.d.ts",
  "exports": {
- ".": {
- "types": "./SharedSession.d.ts",
- "import": "./SharedSession.js",
- "default": "./SharedSession.js"
- }
+  ".": {
+   "types": "./SharedSession.d.ts",
+   "import": "./SharedSession.js",
+   "default": "./SharedSession.js"
+  }
  },
  "files": [
- "SharedSession.js",
- "SharedSession.d.ts",
- "README.md",
- "LICENSE"
+  "SharedSession.js",
+  "SharedSession.d.ts",
+  "README.md",
+  "LICENSE"
  ],
  "sideEffects": false,
  "keywords": [
- "sessionstorage",
- "broadcastchannel",
- "shared-storage",
- "tabs",
- "cross-tab",
- "sync",
- "proxy",
- "browser"
+  "sessionstorage",
+  "broadcastchannel",
+  "shared-storage",
+  "tabs",
+  "cross-tab",
+  "sync",
+  "proxy",
+  "browser"
  ],
  "engines": {
- "node": ">=18"
+  "node": ">=18"
  },
  "scripts": {
- "test": "playwright test"
+  "test": "playwright test"
  },
  "devDependencies": {
- "@playwright/test": "~1.56.1"
+  "@playwright/test": "~1.56.1"
  },
  "publishConfig": {
- "access": "public"
+  "access": "public"
+ },
+ "author": {
+  "name": "Patrick Denny",
+  "email": "heythere@atomicnoggin.ca"
+ },
+ "repository": {
+  "type": "git",
+  "url": "git+https://github.com/AtomicNoggin/js-shared-session.git"
+ },
+ "homepage": "https://github.com/AtomicNoggin/js-shared-session#readme",
+ "bugs": {
+  "url": "https://github.com/AtomicNoggin/js-shared-session/issues"
  }
 }

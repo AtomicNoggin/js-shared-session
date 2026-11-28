@@ -7,13 +7,14 @@ A lightweight, zero-dependency Proxy wrapper around sessionStorage that automati
 - Drop-in Storage API: Supports standard methods (getItem, setItem, removeItem, clear, key, length) as well as direct property access (store.foo = "bar", delete store.foo, Object.keys(store)).
 - Namespace Isolation: Prefixes keys internally so multiple instances or regular sessionStorage entries never collide.
 - Async Hydration (store.ready): Automatically requests existing state from already-open tabs upon creation and resolves when synced.
+- Custom Broadcast Listeners. Attach event listeners to respond to updates from other document instances.
 - Lifecycle Control: Includes .close() to disconnect a tab's channel and .destroy() to wipe shared state across all open tabs.
 - TypeScript Ready: Includes full .d.ts type definitions.
 
 ## Quick Start
 
 ```javascript
-import SharedSession from "./SharedSession.js";
+import SharedSession from "js-shared-session";
 // Create or retrieve a namespaced instance (defaults to "shared")
 const store = SharedSession("myApp", (event) => {
   console.log("Synced from another tab:", event.data);
@@ -45,9 +46,59 @@ Creates (or returns an existing) Proxy-wrapped sessionStorage instance for names
 ### Static Listener Helpers
 
 - SharedSession.addBroadcastListener(namespace?, listener): Attaches an additional listener to an active namespace. Returns true if the namespace exists.
-- SharedSession.removeBroadcastListener(namespace?, listener): Detaches a previously registered listener.
+
+"- SharedSession.removeBroadcastListener(namespace?, listener): Detaches a previously registered listener.
+
+Use these helpers to react to cross-tab sync events without holding a reference to the proxy instance. Both accept an optional `namespace` (defaults to `"shared"` when omitted) and require a `listener` function. The listener receives a `MessageEvent` whose `event.data` is `{ name, key, newValue, oldValue }`.
+
+> Note: the helpers act on the namespace **within the current tab**, so a `SharedSession` for that namespace must already exist here first. If it does not, `addBroadcastListener` returns `false` (it does not throw).
+
+```javascript
+import SharedSession from "./SharedSession.js";
+
+// A SharedSession for "myApp" must exist before adding another listener to it.
+const store = SharedSession("myApp");
+await store.ready;
+
+// Named handler so it can be removed later.
+function onSync(event) {
+  const { name, key, newValue, oldValue } = event.data;
+  // name is one of: "init_response", "setItem", "removeItem", "clear"
+  if (name === "setItem") {
+    console.log(`"${key}" updated elsewhere: ${oldValue} -> ${newValue}`);
+  }
+}
+
+// Attach the listener. Returns true because the "myApp" namespace is active.
+const attached = SharedSession.addBroadcastListener("myApp", onSync); // true
+
+// Now any setItem/removeItem/clear from OTHER tabs fires onSync in this tab.
+
+// Detach when finished. Returns true if the listener was registered.
+SharedSession.removeBroadcastListener("myApp", onSync); // true
+```
+
+**Default namespace.** Pass the function as the _first_ argument to target the default `"shared"` namespace:
+
+```javascript
+SharedSession(); // creates/gets the default "shared" instance
+
+const ok = SharedSession.addBroadcastListener((event) => {
+  console.log("shared namespace changed:", event.data);
+});
+```
+
+**Namespace not yet created.** Without an active instance in this tab the helper returns `false` instead of throwing:
+
+````javascript
+const attached = SharedSession.addBroadcastListener("cart", () => {}); // false
+if (!attached) {
+ console.warn('Create SharedSession("cart") before attaching a listener.');
+}
+```"
 
 ## Security Notes
 
 - Data stays strictly in sessionStorage and in-memory BroadcastChannel messages (never written to localStorage or cookies).
 - Restricted by browser same-origin policy, though any script running on the same origin can read or broadcast to the channel—avoid storing high-privilege secrets if untrusted third-party scripts run on your page.
+````

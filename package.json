@@ -1,6 +1,6 @@
 {
  "name": "js-shared-session",
- "version": "1.0.0",
+ "version": "1.0.1",
  "description": "Zero-dependency Proxy wrapper around sessionStorage that synchronizes namespaced entries across same-origin tabs, windows, and iframes via BroadcastChannel.",
  "license": "Apache-2.0",
  "type": "module",

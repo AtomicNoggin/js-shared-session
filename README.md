@@ -1,4 +1,4 @@
-# SharedSession.js
+# Shared Session for JavaScript
 
 A lightweight, zero-dependency Proxy wrapper around sessionStorage that automatically synchronizes namespaced entries across same-origin browser tabs, windows, and iframes using the BroadcastChannel API.
 
@@ -16,6 +16,7 @@ A lightweight, zero-dependency Proxy wrapper around sessionStorage that automati
 ```javascript
 import SharedSession from "js-shared-session";
 // Create or retrieve a namespaced instance (defaults to "shared")
+// Optional method as second function to listen for changes posted
 const store = SharedSession("myApp", (event) => {
   console.log("Synced from another tab:", event.data);
 });
@@ -35,7 +36,23 @@ console.log(Object.keys(store)); // ["theme", "username"]
 Creates (or returns an existing) Proxy-wrapped sessionStorage instance for namespace.
 
 - namespace (string, optional): Defaults to "shared". Must match across tabs to sync.
-- listener (function, optional): Callback receiving MessageEvent objects (init_response, setItem, removeItem, clear) from other tabs.
+- listener (function, optional): Callback receiving MessageEvent objects (init_response, setItem, removeItem, clear) from other tabs. The listener receives a `MessageEvent` whose `event.data` is a `SharedSessionMessage`.
+
+#### SharedSessionMessage Structure
+
+```TypeScript
+interface SharedSessionMessage {
+  // name of the event
+  name: "init_request" | "init_response" | "setItem"
+      | "removeItem"  | "clear";
+  // session storage key that changed, or null for init_request, init_response, & clear
+  key: string | null;
+  // new value for setItem, set of key: value pairs for init_response, or null otherwise
+  newValue: string | Record<string, string> | null;
+  // previous value, if any, for setItem & removeItem, or null otherwise
+  oldValue: string | null;
+}
+```
 
 ### Instance Properties & Methods
 
@@ -45,16 +62,17 @@ Creates (or returns an existing) Proxy-wrapped sessionStorage instance for names
 
 ### Static Listener Helpers
 
+Optionally add and remove secondary MessageEvent listeners as required.
+
 - SharedSession.addBroadcastListener(namespace?, listener): Attaches an additional listener to an active namespace. Returns true if the namespace exists.
+- SharedSession.removeBroadcastListener(namespace?, listener): Detaches a previously registered listener.
 
-"- SharedSession.removeBroadcastListener(namespace?, listener): Detaches a previously registered listener.
-
-Use these helpers to react to cross-tab sync events without holding a reference to the proxy instance. Both accept an optional `namespace` (defaults to `"shared"` when omitted) and require a `listener` function. The listener receives a `MessageEvent` whose `event.data` is `{ name, key, newValue, oldValue }`.
+Use these helpers to react to cross-tab sync events without holding a reference to the proxy instance. Both accept an optional `namespace` (defaults to `"shared"` when omitted) and require a `listener` function.
 
 > Note: the helpers act on the namespace **within the current tab**, so a `SharedSession` for that namespace must already exist here first. If it does not, `addBroadcastListener` returns `false` (it does not throw).
 
 ```javascript
-import SharedSession from "./SharedSession.js";
+import SharedSession from "js-shared-session";
 
 // A SharedSession for "myApp" must exist before adding another listener to it.
 const store = SharedSession("myApp");
@@ -90,15 +108,14 @@ const ok = SharedSession.addBroadcastListener((event) => {
 
 **Namespace not yet created.** Without an active instance in this tab the helper returns `false` instead of throwing:
 
-````javascript
+```javascript
 const attached = SharedSession.addBroadcastListener("cart", () => {}); // false
 if (!attached) {
- console.warn('Create SharedSession("cart") before attaching a listener.');
+  console.warn('Create SharedSession("cart") before attaching a listener.');
 }
-```"
+```
 
 ## Security Notes
 
 - Data stays strictly in sessionStorage and in-memory BroadcastChannel messages (never written to localStorage or cookies).
 - Restricted by browser same-origin policy, though any script running on the same origin can read or broadcast to the channel—avoid storing high-privilege secrets if untrusted third-party scripts run on your page.
-````
